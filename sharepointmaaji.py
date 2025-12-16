@@ -82,7 +82,7 @@ def upload_file_log_joor(ctx, folder_relative_path, path_base):
     for l in log_list:
         file_content = open(l,"r")
         file_text = file_content.read()
-        name = l.replace(f"{path_base}LOG\\","")
+        name = l.replace(f"{path_base}LOG/","")
         target_folder.upload_file(name, file_text.encode('utf-8')).execute_query()
 
 def upload_file_json_joor(ctx, folder_relative_path, path_base):
