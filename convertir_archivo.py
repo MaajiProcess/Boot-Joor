@@ -13,8 +13,8 @@ import mover_archivos_a_ejecutados
 
 def conversion():
     # Especificar la ruta de la carpeta
-    folder_path = 'C:/Users/integracionplm/Documents/BotJoor2024/EXCEL/PROCESO/'
-    folder_json = 'C:/Users/integracionplm/Documents/BotJoor2024/JSON/'
+    folder_path = '/home/automatizacion/Documents/BotJoor2024/EXCEL/PROCESO/'
+    folder_json = '/home/automatizacion/Documents/BotJoor2024/JSON/'
 
     # eliminar datos de la db
     basededatos.delete_order()
@@ -125,7 +125,7 @@ def conversion():
 
     mover_archivos_a_ejecutados.mover_archivos_ejecutados()
 
-    file_correo = "C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt"
+    file_correo = "/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt"
     with open(file_correo, 'r') as f:
         textCorreo = f.read()
 

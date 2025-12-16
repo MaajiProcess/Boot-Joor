@@ -2,7 +2,7 @@ import os
 import time
 from datetime import datetime
 
-path_base = "C:/Users/integracionplm/Documents/BotJoor2024/"
+path_base = "/home/automatizacion/Documents/BotJoor2024/"
 ruta_origen = f"{path_base}"+"EXCEL/PROCESO/"
 ruta_destino = f"{path_base}"+"EXCEL/EJECUTADOS/"
 

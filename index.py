@@ -12,7 +12,7 @@ import mover_archivos_a_ejecutados
 
 #RUTAS LOCALES PARA LOS ARCHIVOS TIPO LOG crear carpetas LOG y JSON
 
-path_base = "C:/Users/integracionplm/Documents/BotJoor2024/"
+path_base = "/home/automatizacion/Documents/BotJoor2024/"
 processed_path = f"{path_base}LOG/logPedidosProcesados.txt"
 fail_path = f"{path_base}LOG/logPedidosError.txt"
 developer_path = f"{path_base}LOG/logDeveloper.txt"

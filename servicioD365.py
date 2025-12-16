@@ -23,7 +23,7 @@ client_id = os.getenv("CLIENT_ID_DY")
 client_secret = os.getenv("CLIENT_SECRET_DY")
 
 # Valores para AMBIENTE ['devam2', 'testam', 'uat', 'prod']
-AMBIENTE = "prod"
+AMBIENTE = "uat"
 if AMBIENTE == "devam2":
     resource = resource_dev
     url_joor = url_joor_dev
@@ -68,28 +68,28 @@ def send_data_d365(jsonData):
         print(joor_response)
 
         if "no se ha transmitido" in str(joor_response.text):
-            creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logPedidosError.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
-            creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+            creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosError.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+            creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
         else:
-            creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
-            creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+            creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+            creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
 
         # enviar_correo.email(str(joor_response.text),True, "Carga actual")
     # except requests.exceptions.Timeout as e:
     #     # Manejar el error de timeout
     #     print('Error de timeout:', e)
-    #     creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
-    #     creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
+    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
+    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
 
     except requests.exceptions.RequestException as e:
         # Manejar otras excepciones de requests
         print('Error de requests:', e)
-        creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logPedidosError.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
-        creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
+        creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosError.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
+        creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
 
     # except Exception as e:
-    #     creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
-    #     creaciontxt.append_to_file("C:/Users/integracionplm/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
+    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
 
     # return response
 
