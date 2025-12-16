@@ -23,7 +23,7 @@ client_id = os.getenv("CLIENT_ID_DY")
 client_secret = os.getenv("CLIENT_SECRET_DY")
 
 # Valores para AMBIENTE ['devam2', 'testam', 'uat', 'prod']
-AMBIENTE = "uat"
+AMBIENTE = "prod"
 if AMBIENTE == "devam2":
     resource = resource_dev
     url_joor = url_joor_dev
