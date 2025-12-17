@@ -6,7 +6,7 @@ import os
 
 load_dotenv()
 
-CORREOS_PRUEBA = True
+CORREOS_PRUEBA = False
 if CORREOS_PRUEBA:
     receiver_emails = ['dtrivino@maaji.co', 'ameneses@maaji.co']
 else:
