@@ -16,6 +16,9 @@ def conversion():
     folder_path = '/home/automatizacion/Documents/BotJoor2024/EXCEL/PROCESO/'
     folder_json = '/home/automatizacion/Documents/BotJoor2024/JSON/'
 
+    # folder_path = 'C:/Users/dtrivino/OneDrive - MAS S.A.S/Documentos/BotJoor2024/EXCEL/PROCESO/'
+    # folder_json = 'C:/Users/dtrivino/OneDrive - MAS S.A.S/Documentos/BotJoor2024/JSON/'
+
     # eliminar datos de la db
     basededatos.delete_order()
     
@@ -41,65 +44,103 @@ def conversion():
         print("--------------------------")
         header_order = basededatos.Order.select().where(basededatos.Order.referencia_del_cliente == order.referencia_del_cliente).first()
         lineas = []
+        errores_totales = []
+        referencia_invalida = False
         for linea in basededatos.Order.select().where(basededatos.Order.referencia_del_cliente == order.referencia_del_cliente):
-            obligatorios_ok = validaciones.campos_obligatorios(linea)
-            print("obligatorios Ok: " + str(obligatorios_ok))
-            if obligatorios_ok:
-                talla_validada = validaciones.modificar_talla(linea.talla)
-                lineas.append({"Cantidad": linea.Cantidad,"Precio": linea.precio_unitario_sin_iva,"Referenciacorta": linea.codigo_de_articulo,"Talla": talla_validada,"Descuentoporcentaje": linea.descuento_porcentaje,"Descuentovalor": linea.descuento_valor})
-            else:
-                break
-        if obligatorios_ok:
+            # obligatorios_ok = validaciones.campos_obligatorios(linea)
+            # print("obligatorios Ok: " + str(obligatorios_ok))
+            # if obligatorios_ok:
+            #     talla_validada = validaciones.modificar_talla(linea.talla)
+            #     lineas.append({"Cantidad": linea.Cantidad,"Precio": linea.precio_unitario_sin_iva,"Referenciacorta": linea.codigo_de_articulo,"Talla": talla_validada,"Descuentoporcentaje": linea.descuento_porcentaje,"Descuentovalor": linea.descuento_valor})
+            # else:
+            #     break
 
-            Fechaenviosolicitada = datetime.strptime(header_order.fecha_envio_solicitada[:-9],"%Y-%m-%d")
-            Fechacancelacion = datetime.strptime(header_order.fecha_canelacion[:-9],"%Y-%m-%d")
-            cuentaCliente = ""
-            if header_order.cuenta_del_cliente == "nan":
+
+            errores = validaciones.campos_obligatorios(linea)
+
+            if errores:
+                referencia_invalida = True  # ⬅️ marca la referencia completa
+                for error in errores:
+                    errores_totales.append(
+                        f"Ref: {linea.referencia_del_cliente} | "
+                        f"Error: {error}"
+                    )
+                continue  # ⬅️ pasa a la siguiente línea
+
+            #Si encontro error, esa referencia no se debe crear asi tenga lineas validas
+            
+            # ⚠️ Si la referencia ya es inválida, NO guardes líneas buenas
+            if referencia_invalida:
+                continue
+
+            # Línea válida → se procesa
+            talla_validada = validaciones.modificar_talla(linea.talla)
+            lineas.append({"Cantidad": linea.Cantidad,"Precio": linea.precio_unitario_sin_iva,"Referenciacorta": linea.codigo_de_articulo,"Talla": talla_validada,"Descuentoporcentaje": linea.descuento_porcentaje,"Descuentovalor": linea.descuento_valor})
+
+        if referencia_invalida:
+        # ❌ NO se crea el pedido en D365
+            if errores_totales:
+                mensaje = (
+                    f"Se encontraron errores en algunas líneas "
+                    f"de la referencia {order.referencia_del_cliente}\n\n"
+                    + "\n".join(errores_totales)
+                )
+
+                enviar_correo.email(mensaje, True, linea.archivo)
+        else:    
+            # if obligatorios_ok:
+            if lineas:
+                #Hasta aqui hice cambios - antiguo es obligatorios_ok
+
+                Fechaenviosolicitada = datetime.strptime(header_order.fecha_envio_solicitada[:-9],"%Y-%m-%d")
+                Fechacancelacion = datetime.strptime(header_order.fecha_canelacion[:-9],"%Y-%m-%d")
                 cuentaCliente = ""
-            else:
-                if header_order.cuenta_del_cliente == "6,1423E+12":
-                    cuentaCliente = "6142301540044"
-                elif header_order.cuenta_del_cliente == "911759512":
-                    cuentaCliente = "0911759512"
+                if header_order.cuenta_del_cliente == "nan":
+                    cuentaCliente = ""
                 else:
-                    cuentaCliente = header_order.cuenta_del_cliente
+                    if header_order.cuenta_del_cliente == "6,1423E+12":
+                        cuentaCliente = "6142301540044"
+                    elif header_order.cuenta_del_cliente == "911759512":
+                        cuentaCliente = "0911759512"
+                    else:
+                        cuentaCliente = header_order.cuenta_del_cliente
 
-                if (header_order.fecha_envio_confirmada == "nan" or header_order.fecha_envio_confirmada == "NaT"): 
-                    fechanevioconfirmada = "1900-01-01"
-                else:
-                    fechanevioconfirmada = header_order.fecha_envio_confirmada
-            data = {
-                "_Contract": {
-                    "Cuentacliente": cuentaCliente.replace("_", ""),
-                    "Idlocacioncliente": "" if header_order.id_locacion_del_cliente.replace("_", "") == "nan" else header_order.id_locacion_del_cliente.replace("_", ""),
-                    "Referenciacliente": "" if header_order.referencia_del_cliente.split(".")[0] == "nan" else header_order.referencia_del_cliente.split(".")[0],
-                    "PedidodelCliente": "" if header_order.pedido_del_cliente == "nan" else header_order.pedido_del_cliente,
-                    "Fechasolicitudcliente": "" if header_order.fecha_solicitud_cliente == "nan" else header_order.fecha_solicitud_cliente,
-                    "TipodePedidoPORINI": "" if header_order.tipo_de_pedido_PORINI == "nan" else header_order.tipo_de_pedido_PORINI,
-                    "Fechaenviosolicitada": "" if str(Fechaenviosolicitada) == "nan" else str(Fechaenviosolicitada),
-                    "Fechaenvioconfirmada": fechanevioconfirmada,
-                    "Fechacancelacion": "1900-01-01" if str(Fechacancelacion) == "nan" else str(Fechacancelacion),
-                    "Divisa": "" if header_order.divisa == "nan" else header_order.divisa,
-                    "Conjunto": "" if header_order.Conjunto == "nan" else header_order.Conjunto,
-                    "Responsableventa": "" if header_order.responsable_venta == "nan" else header_order.responsable_venta,
-                    "Lugarfisico": "" if header_order.lugar_físico == "nan" else header_order.lugar_físico,
-                    "Reserva": "" if header_order.reserva == "nan" else header_order.reserva,
-                    "Calcularimpuesto": "" if header_order.calcular_impuesto_precio_cero == "nan" else header_order.calcular_impuesto_precio_cero,
-                    "Requiereempaquederegalo": "" if header_order.requiere_empaque_regalo == "nan" else header_order.requiere_empaque_regalo,
-                    "SalesLines": "" if lineas == "nan" else lineas,
-                    "Sitio": "" if header_order.sitio == "nan" else header_order.sitio,
-                    "Almacen": "" if header_order.almacen == "nan" else header_order.almacen,
-                    "Ubicacion": "" if header_order.ubicacion == "nan" else header_order.ubicacion,
-                    "Grupoimpuestosarticulos": "" if header_order.grupo_de_impuesto_de_articulos == "nan" else header_order.grupo_de_impuesto_de_articulos,
-                    "Restriccion": "" if header_order.restriccion == "nan" else header_order.restriccion,
-                    "Descripcion": "" if header_order.descripcion == "nan" else header_order.descripcion,
-                    "Tipo": "" if header_order.tipo == "nan" else header_order.tipo,
-                    "Esadjunto": "" if header_order.por_defecto_es_adjunto == "nan" else header_order.por_defecto_es_adjunto,
-                    "Notas": "" if header_order.Notas == "nan" else header_order.Notas
+                    if (header_order.fecha_envio_confirmada == "nan" or header_order.fecha_envio_confirmada == "NaT"): 
+                        fechanevioconfirmada = "1900-01-01"
+                    else:
+                        fechanevioconfirmada = header_order.fecha_envio_confirmada
+                data = {
+                    "_Contract": {
+                        "Cuentacliente": cuentaCliente.replace("_", ""),
+                        "Idlocacioncliente": "" if header_order.id_locacion_del_cliente.replace("_", "") == "nan" else header_order.id_locacion_del_cliente.replace("_", ""),
+                        "Referenciacliente": "" if header_order.referencia_del_cliente.split(".")[0] == "nan" else header_order.referencia_del_cliente.split(".")[0],
+                        "PedidodelCliente": "" if header_order.pedido_del_cliente == "nan" else header_order.pedido_del_cliente,
+                        "Fechasolicitudcliente": "" if header_order.fecha_solicitud_cliente == "nan" else header_order.fecha_solicitud_cliente,
+                        "TipodePedidoPORINI": "" if header_order.tipo_de_pedido_PORINI == "nan" else header_order.tipo_de_pedido_PORINI,
+                        "Fechaenviosolicitada": "" if str(Fechaenviosolicitada) == "nan" else str(Fechaenviosolicitada),
+                        "Fechaenvioconfirmada": fechanevioconfirmada,
+                        "Fechacancelacion": "1900-01-01" if str(Fechacancelacion) == "nan" else str(Fechacancelacion),
+                        "Divisa": "" if header_order.divisa == "nan" else header_order.divisa,
+                        "Conjunto": "" if header_order.Conjunto == "nan" else header_order.Conjunto,
+                        "Responsableventa": "" if header_order.responsable_venta == "nan" else header_order.responsable_venta,
+                        "Lugarfisico": "" if header_order.lugar_físico == "nan" else header_order.lugar_físico,
+                        "Reserva": "" if header_order.reserva == "nan" else header_order.reserva,
+                        "Calcularimpuesto": "" if header_order.calcular_impuesto_precio_cero == "nan" else header_order.calcular_impuesto_precio_cero,
+                        "Requiereempaquederegalo": "" if header_order.requiere_empaque_regalo == "nan" else header_order.requiere_empaque_regalo,
+                        "SalesLines": "" if lineas == "nan" else lineas,
+                        "Sitio": "" if header_order.sitio == "nan" else header_order.sitio,
+                        "Almacen": "" if header_order.almacen == "nan" else header_order.almacen,
+                        "Ubicacion": "" if header_order.ubicacion == "nan" else header_order.ubicacion,
+                        "Grupoimpuestosarticulos": "" if header_order.grupo_de_impuesto_de_articulos == "nan" else header_order.grupo_de_impuesto_de_articulos,
+                        "Restriccion": "" if header_order.restriccion == "nan" else header_order.restriccion,
+                        "Descripcion": "" if header_order.descripcion == "nan" else header_order.descripcion,
+                        "Tipo": "" if header_order.tipo == "nan" else header_order.tipo,
+                        "Esadjunto": "" if header_order.por_defecto_es_adjunto == "nan" else header_order.por_defecto_es_adjunto,
+                        "Notas": "" if header_order.Notas == "nan" else header_order.Notas
+                    }
                 }
-            }
-            json_string = validaciones.replace_single_quotes_with_double_quotes(data)
-            lista_json.append(json_string)
+                json_string = validaciones.replace_single_quotes_with_double_quotes(data)
+                lista_json.append(json_string)
 
     if len(lista_json) > 0:
         # print json
@@ -126,6 +167,7 @@ def conversion():
     mover_archivos_a_ejecutados.mover_archivos_ejecutados()
 
     file_correo = "/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt"
+    # file_correo = "C:/Users/dtrivino/OneDrive - MAS S.A.S/Documentos/BotJoor2024/LOG/logCorreo.txt"
     with open(file_correo, 'r') as f:
         textCorreo = f.read()
 
