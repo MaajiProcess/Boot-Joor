@@ -10,7 +10,7 @@ CORREOS_PRUEBA = False
 if CORREOS_PRUEBA:
     receiver_emails = ['dtrivino@maaji.co', 'ameneses@maaji.co']
 else:
-    receiver_emails = ['helpb2b@maaji.co','dtrivino@maaji.co','ycorrea@maaji.co', 'ameneses@maaji.co']
+    receiver_emails = ['helpb2b@maaji.co','dtrivino@maaji.co','ycorrea@maaji.co', 'ameneses@maaji.co','scorrales@maaji.co']
 
 def email(message,flag,file):
     '''
