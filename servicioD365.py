@@ -79,13 +79,13 @@ def send_data_d365(jsonData):
     #     # Manejar el error de timeout
     #     print('Error de timeout:', e)
     #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
-    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
+    #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"El pedido se encuentra en proceso de creacion. Validar en unos minutos en D365 la referencia del cliente")
 
     except requests.exceptions.RequestException as e:
         # Manejar otras excepciones de requests
         print('Error de requests:', e)
         creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosError.txt", str(data['_Contract']['Referenciacliente'])+": "+str(e))
-        creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"Por el tamaño del pedido no se logra obtener respuesta por parte de D365. Revisar esta referencia cliente directamente en el ERP en unos minutos.")
+        creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logCorreo.txt", str(data['_Contract']['Referenciacliente'])+": "+"El pedido se encuentra en proceso de creacion. Validar en unos minutos en D365 la referencia del cliente")
 
     # except Exception as e:
     #     creaciontxt.append_to_file("/home/automatizacion/Documents/BotJoor2024/LOG/logPedidosProcesados.txt", str(data['_Contract']['Referenciacliente'])+": "+str(joor_response.text))
